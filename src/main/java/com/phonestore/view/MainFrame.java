@@ -59,6 +59,8 @@ public class MainFrame extends JFrame {
     private JButton btnEmployees;
     private JButton btnStatistics;
 
+    private String currentCardKey = "";
+
     public MainFrame() {
         initComponents();
         applyPositionPermissions();
@@ -168,43 +170,17 @@ public class MainFrame extends JFrame {
         contentPanel.add(supplierPanel, "SUPPLIERS");
         contentPanel.add(employeePanel, "EMPLOYEES");
         contentPanel.add(statisticsPanel, "STATISTICS");
+        contentPanel.add(createNoAccessPanel(), "NO_ACCESS");
 
-        btnProducts.addActionListener(e -> {
-            productPanel.refreshData();
-            cardLayout.show(contentPanel, "PRODUCTS");
-        });
-        btnCatBrand.addActionListener(e -> {
-            categoryBrandPanel.refreshData();
-            cardLayout.show(contentPanel, "CAT_BRAND");
-        });
-        btnSales.addActionListener(e -> {
-            salesPanel.loadAvailableProducts("");
-            cardLayout.show(contentPanel, "SALES");
-        });
-        btnInvoices.addActionListener(e -> {
-            invoicePanel.loadInvoices();
-            cardLayout.show(contentPanel, "INVOICES");
-        });
-        btnCustomers.addActionListener(e -> {
-            customerPanel.loadCustomers("");
-            cardLayout.show(contentPanel, "CUSTOMERS");
-        });
-        btnPurchase.addActionListener(e -> {
-            purchasePanel.reloadSuppliersAndProducts();
-            cardLayout.show(contentPanel, "PURCHASE");
-        });
-        btnSuppliers.addActionListener(e -> {
-            supplierPanel.loadData("");
-            cardLayout.show(contentPanel, "SUPPLIERS");
-        });
-        btnEmployees.addActionListener(e -> {
-            employeePanel.refreshData();
-            cardLayout.show(contentPanel, "EMPLOYEES");
-        });
-        btnStatistics.addActionListener(e -> {
-            statisticsPanel.loadAllData();
-            cardLayout.show(contentPanel, "STATISTICS");
-        });
+        btnProducts.addActionListener(e -> showCard("PRODUCTS"));
+        btnCatBrand.addActionListener(e -> showCard("CAT_BRAND"));
+        btnSales.addActionListener(e -> showCard("SALES"));
+        btnInvoices.addActionListener(e -> showCard("INVOICES"));
+        btnCustomers.addActionListener(e -> showCard("CUSTOMERS"));
+        btnPurchase.addActionListener(e -> showCard("PURCHASE"));
+        btnSuppliers.addActionListener(e -> showCard("SUPPLIERS"));
+        btnEmployees.addActionListener(e -> showCard("EMPLOYEES"));
+        btnStatistics.addActionListener(e -> showCard("STATISTICS"));
 
         root.add(sidebar, BorderLayout.WEST);
         root.add(contentPanel, BorderLayout.CENTER);
@@ -215,8 +191,9 @@ public class MainFrame extends JFrame {
      * Áp dụng phân quyền truy cập các module trên Sidebar dựa theo Chức vụ của người đang đăng nhập.
      */
     public final void applyPositionPermissions() {
-        if (SessionManager.isAdmin()) {
-            btnEmployees.setEnabled(true);
+        boolean isAdmin = SessionManager.isAdmin();
+        if (isAdmin) {
+            applyMenuButtonState(btnEmployees, true);
         }
         Employee emp = SessionManager.getCurrentEmployee();
         if (emp == null) {
@@ -227,18 +204,17 @@ public class MainFrame extends JFrame {
             return;
         }
 
-        btnProducts.setEnabled(perm.isCanProducts());
-        btnCatBrand.setEnabled(perm.isCanCatBrand());
-        btnSales.setEnabled(perm.isCanSales());
-        btnInvoices.setEnabled(perm.isCanInvoices());
-        btnCustomers.setEnabled(perm.isCanCustomers());
-        btnPurchase.setEnabled(perm.isCanPurchase());
-        btnSuppliers.setEnabled(perm.isCanSuppliers());
-        btnEmployees.setEnabled(SessionManager.isAdmin() || perm.isCanEmployees());
-        btnStatistics.setEnabled(perm.isCanStatistics());
+        applyMenuButtonState(btnProducts, perm.isCanProducts());
+        applyMenuButtonState(btnCatBrand, perm.isCanCatBrand());
+        applyMenuButtonState(btnSales, perm.isCanSales());
+        applyMenuButtonState(btnInvoices, perm.isCanInvoices());
+        applyMenuButtonState(btnCustomers, perm.isCanCustomers());
+        applyMenuButtonState(btnPurchase, perm.isCanPurchase());
+        applyMenuButtonState(btnSuppliers, perm.isCanSuppliers());
+        applyMenuButtonState(btnEmployees, isAdmin || perm.isCanEmployees());
+        applyMenuButtonState(btnStatistics, perm.isCanStatistics());
 
-        // Thực thi mức quyền chi tiết "Chỉ xem" vs "Toàn quyền" trên từng Panel
-        boolean isAdmin = SessionManager.isAdmin();
+        // Thực thi mức quyền chi tiết "Chỉ xem" vs "Toàn quyền" / "Nhập hàng" trên từng Panel
         if (productPanel != null) {
             productPanel.setEditAllowed(isAdmin || "Toàn quyền".equalsIgnoreCase(perm.getModeProducts()));
         }
@@ -251,6 +227,117 @@ public class MainFrame extends JFrame {
         if (supplierPanel != null) {
             supplierPanel.setEditAllowed(isAdmin || "Toàn quyền".equalsIgnoreCase(perm.getModeSuppliers()));
         }
+        if (purchasePanel != null) {
+            purchasePanel.setCreateAllowed(isAdmin || "Nhập hàng".equalsIgnoreCase(perm.getModePurchase()));
+        }
+        if (invoicePanel != null) {
+            invoicePanel.setExportAllowed(isAdmin || "Toàn quyền".equalsIgnoreCase(perm.getModeInvoices()));
+        }
+        if (employeePanel != null) {
+            employeePanel.setEditAllowed(isAdmin || "Toàn quyền".equalsIgnoreCase(perm.getModeEmployees()));
+        }
+
+        ensureValidCurrentCard(perm, isAdmin);
+    }
+
+    private void applyMenuButtonState(JButton btn, boolean allowed) {
+        btn.setEnabled(allowed);
+        if (allowed) {
+            btn.setBackground(new Color(51, 65, 85));
+            btn.setForeground(Color.WHITE);
+            btn.setToolTipText(null);
+        } else {
+            btn.setBackground(new Color(30, 41, 59));
+            btn.setForeground(new Color(100, 116, 139));
+            btn.setToolTipText("Chức vụ của bạn không được phân quyền chức năng này");
+        }
+    }
+
+    private void showCard(String cardKey) {
+        currentCardKey = cardKey;
+        switch (cardKey) {
+            case "PRODUCTS" -> productPanel.refreshData();
+            case "CAT_BRAND" -> categoryBrandPanel.refreshData();
+            case "SALES" -> salesPanel.loadAvailableProducts("");
+            case "INVOICES" -> invoicePanel.loadInvoices();
+            case "CUSTOMERS" -> customerPanel.loadCustomers("");
+            case "PURCHASE" -> purchasePanel.refreshView();
+            case "SUPPLIERS" -> supplierPanel.loadData("");
+            case "EMPLOYEES" -> employeePanel.refreshData();
+            case "STATISTICS" -> statisticsPanel.loadAllData();
+            default -> {
+            }
+        }
+        cardLayout.show(contentPanel, cardKey);
+    }
+
+    private void ensureValidCurrentCard(PositionPermission perm, boolean isAdmin) {
+        if (!currentCardKey.isEmpty() && isCardAllowed(currentCardKey, perm, isAdmin)) {
+            return;
+        }
+        String targetCard = resolveDefaultCard(perm, isAdmin);
+        showCard(targetCard);
+    }
+
+    private boolean isCardAllowed(String cardKey, PositionPermission perm, boolean isAdmin) {
+        return switch (cardKey) {
+            case "PRODUCTS" -> perm.isCanProducts();
+            case "CAT_BRAND" -> perm.isCanCatBrand();
+            case "SALES" -> perm.isCanSales();
+            case "INVOICES" -> perm.isCanInvoices();
+            case "CUSTOMERS" -> perm.isCanCustomers();
+            case "PURCHASE" -> perm.isCanPurchase();
+            case "SUPPLIERS" -> perm.isCanSuppliers();
+            case "EMPLOYEES" -> isAdmin || perm.isCanEmployees();
+            case "STATISTICS" -> perm.isCanStatistics();
+            default -> false;
+        };
+    }
+
+    private String resolveDefaultCard(PositionPermission perm, boolean isAdmin) {
+        if (perm.isCanProducts() && "Toàn quyền".equalsIgnoreCase(perm.getModeProducts())) {
+            return "PRODUCTS";
+        }
+        if (perm.isCanSales()) {
+            return "SALES";
+        }
+        if (perm.isCanPurchase() && "Nhập hàng".equalsIgnoreCase(perm.getModePurchase())) {
+            return "PURCHASE";
+        }
+        if (perm.isCanStatistics()) {
+            return "STATISTICS";
+        }
+        if (perm.isCanInvoices()) {
+            return "INVOICES";
+        }
+        if (perm.isCanProducts()) {
+            return "PRODUCTS";
+        }
+        if (perm.isCanCatBrand()) {
+            return "CAT_BRAND";
+        }
+        if (perm.isCanCustomers()) {
+            return "CUSTOMERS";
+        }
+        if (perm.isCanSuppliers()) {
+            return "SUPPLIERS";
+        }
+        if (perm.isCanPurchase()) {
+            return "PURCHASE";
+        }
+        if (isAdmin || perm.isCanEmployees()) {
+            return "EMPLOYEES";
+        }
+        return "NO_ACCESS";
+    }
+
+    private JPanel createNoAccessPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        JLabel label = new JLabel("Tài khoản của bạn chưa được phân quyền truy cập phân hệ nào.", SwingConstants.CENTER);
+        label.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        label.setForeground(new Color(100, 116, 139));
+        panel.add(label, BorderLayout.CENTER);
+        return panel;
     }
 
     private JButton createMenuButton(String text, IconType iconType) {

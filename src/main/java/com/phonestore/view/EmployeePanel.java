@@ -64,6 +64,12 @@ public class EmployeePanel extends JPanel {
     private JComboBox<String> cbxAccStatus;
     private JLabel lblPasswordFilterStatus;
 
+    private JButton btnAdd;
+    private JButton btnUpdate;
+    private JButton btnDelete;
+    private JButton btnEditRolePerm;
+    private JButton btnSaveAccount;
+
     public EmployeePanel() {
         this(null);
     }
@@ -72,6 +78,14 @@ public class EmployeePanel extends JPanel {
         this.onPermissionChanged = onPermissionChanged;
         initComponents();
         loadEmployees("");
+    }
+
+    public void setEditAllowed(boolean allowed) {
+        if (btnAdd != null) btnAdd.setEnabled(allowed);
+        if (btnUpdate != null) btnUpdate.setEnabled(allowed);
+        if (btnDelete != null) btnDelete.setEnabled(allowed);
+        if (btnEditRolePerm != null) btnEditRolePerm.setEnabled(allowed);
+        if (btnSaveAccount != null) btnSaveAccount.setEnabled(allowed);
     }
 
     public void refreshData() {
@@ -158,7 +172,7 @@ public class EmployeePanel extends JPanel {
         txtEmail = new JTextField(16);
         txtAddress = new JTextField(20);
         cbxPosition = new JComboBox<>(new String[]{
-            "Nhân viên bán hàng", "Nhân viên kho", "Cửa hàng trưởng", "Kế toán", "Kỹ thuật viên"
+            "Nhân viên bán hàng", "Nhân viên kho", "Cửa hàng trưởng", "Kỹ thuật viên"
         });
         cbxPosition.setEditable(true);
         cbxEmpStatus = new JComboBox<>(new String[]{"ACTIVE", "INACTIVE"});
@@ -199,15 +213,15 @@ public class EmployeePanel extends JPanel {
         form.add(txtAddress, gbc);
 
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
-        JButton btnAdd = new JButton("Thêm NV");
+        btnAdd = new JButton("Thêm NV");
         btnAdd.setBackground(new Color(22, 163, 74));
         btnAdd.setForeground(Color.WHITE);
 
-        JButton btnUpdate = new JButton("Sửa NV");
+        btnUpdate = new JButton("Sửa NV");
         btnUpdate.setBackground(new Color(37, 99, 235));
         btnUpdate.setForeground(Color.WHITE);
 
-        JButton btnDelete = new JButton("Xóa NV");
+        btnDelete = new JButton("Xóa NV");
         btnDelete.setBackground(new Color(220, 38, 38));
         btnDelete.setForeground(Color.WHITE);
 
@@ -295,14 +309,14 @@ public class EmployeePanel extends JPanel {
 
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
 
-        JButton btnEditRolePerm = new JButton("Sửa quyền");
+        btnEditRolePerm = new JButton("Sửa quyền");
         btnEditRolePerm.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnEditRolePerm.setBackground(new Color(234, 88, 12));
         btnEditRolePerm.setForeground(Color.WHITE);
         btnEditRolePerm.setPreferredSize(new Dimension(130, 34));
         btnEditRolePerm.addActionListener(e -> openPermissionDialog());
 
-        JButton btnSaveAccount = new JButton("Cấp / Cập nhật Tài khoản");
+        btnSaveAccount = new JButton("Cấp / Cập nhật Tài khoản");
         btnSaveAccount.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnSaveAccount.setBackground(new Color(124, 58, 237));
         btnSaveAccount.setForeground(Color.WHITE);

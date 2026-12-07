@@ -85,7 +85,7 @@ public class PositionPermissionDialog extends JDialog {
         JPanel topNamePanel = new JPanel(new BorderLayout());
         topNamePanel.setBorder(BorderFactory.createTitledBorder("Tên quyền"));
         cbxPositionName = new JComboBox<>(new String[]{
-            "Nhân viên bán hàng", "Nhân viên kho", "Cửa hàng trưởng", "Kế toán", "Kỹ thuật viên"
+            "Nhân viên bán hàng", "Nhân viên kho", "Cửa hàng trưởng", "Kỹ thuật viên"
         });
         cbxPositionName.setEditable(true);
         cbxPositionName.setFont(new Font("Segoe UI", Font.PLAIN, 14));
@@ -106,7 +106,7 @@ public class PositionPermissionDialog extends JDialog {
         cbxModeSales = new JComboBox<>(new String[]{"Bán hàng"});
 
         chkPurchase = new JCheckBox("Nhập Hàng");
-        cbxModePurchase = new JComboBox<>(new String[]{"Nhập hàng"});
+        cbxModePurchase = new JComboBox<>(new String[]{"Nhập hàng", "Chỉ xem"});
 
         chkProducts = new JCheckBox("Sản Phẩm");
         cbxModeProducts = new JComboBox<>(new String[]{"Chỉ xem", "Toàn quyền"});

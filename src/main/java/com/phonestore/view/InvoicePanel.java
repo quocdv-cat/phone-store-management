@@ -59,6 +59,7 @@ public class InvoicePanel extends JPanel {
 
     // Action buttons
     private JButton btnPreview;
+    private JButton btnExportExcel;
 
     // Invoices Table
     private DefaultTableModel invoiceTableModel;
@@ -77,6 +78,12 @@ public class InvoicePanel extends JPanel {
         this.invoiceService = new InvoiceService();
         initComponents();
         loadInvoices();
+    }
+
+    public void setExportAllowed(boolean allowed) {
+        if (btnExportExcel != null) {
+            btnExportExcel.setEnabled(allowed);
+        }
     }
 
     private void initComponents() {
@@ -142,7 +149,7 @@ public class InvoicePanel extends JPanel {
         btnPreview.setFocusPainted(false);
         btnPreview.setEnabled(false);
 
-        JButton btnExportExcel = new JButton("Xuất Excel");
+        btnExportExcel = new JButton("Xuất Excel");
         btnExportExcel.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnExportExcel.setBackground(new Color(22, 163, 74));
         btnExportExcel.setForeground(Color.WHITE);

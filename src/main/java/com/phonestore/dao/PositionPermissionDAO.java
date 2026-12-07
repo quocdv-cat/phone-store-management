@@ -63,8 +63,7 @@ public class PositionPermissionDAO {
                 + "('Cửa hàng trưởng', 1, 'Toàn quyền', 1, 'Toàn quyền', 1, 'Bán hàng', 1, 'Toàn quyền', 1, 'Toàn quyền', 1, 'Nhập hàng', 1, 'Toàn quyền', 1, 'Toàn quyền', 1, 'Toàn quyền'), "
                 + "('Nhân viên bán hàng', 1, 'Chỉ xem', 0, 'Chỉ xem', 1, 'Bán hàng', 1, 'Chỉ xem', 1, 'Toàn quyền', 0, 'Nhập hàng', 0, 'Chỉ xem', 0, 'Chỉ xem', 0, 'Chỉ xem'), "
                 + "('Nhân viên kho', 1, 'Toàn quyền', 1, 'Toàn quyền', 0, 'Bán hàng', 0, 'Chỉ xem', 0, 'Chỉ xem', 1, 'Nhập hàng', 1, 'Toàn quyền', 0, 'Chỉ xem', 0, 'Chỉ xem'), "
-                + "('Kế toán', 1, 'Chỉ xem', 0, 'Chỉ xem', 0, 'Bán hàng', 1, 'Toàn quyền', 1, 'Chỉ xem', 1, 'Nhập hàng', 1, 'Chỉ xem', 0, 'Chỉ xem', 1, 'Toàn quyền'), "
-                + "('Kỹ thuật viên', 1, 'Chỉ xem', 1, 'Chỉ xem', 0, 'Bán hàng', 1, 'Chỉ xem', 1, 'Chỉ xem', 0, 'Nhập hàng', 0, 'Chỉ xem', 0, 'Chỉ xem', 0, 'Chỉ xem')";
+                + "('Kỹ thuật viên', 1, 'Chỉ xem', 1, 'Chỉ xem', 0, 'Bán hàng', 0, 'Chỉ xem', 1, 'Chỉ xem', 0, 'Nhập hàng', 0, 'Chỉ xem', 0, 'Chỉ xem', 0, 'Chỉ xem')";
 
         try (Connection conn = DatabaseConnection.getConnection();
              Statement st = conn.createStatement()) {

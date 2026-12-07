@@ -150,39 +150,51 @@ CREATE TABLE invoice_details (
 CREATE TABLE position_permissions (
     position_name VARCHAR(100) PRIMARY KEY,
     can_products TINYINT(1) NOT NULL DEFAULT 1,
+    mode_products VARCHAR(30) NOT NULL DEFAULT 'Chỉ xem',
     can_cat_brand TINYINT(1) NOT NULL DEFAULT 1,
+    mode_cat_brand VARCHAR(30) NOT NULL DEFAULT 'Chỉ xem',
     can_sales TINYINT(1) NOT NULL DEFAULT 1,
+    mode_sales VARCHAR(30) NOT NULL DEFAULT 'Bán hàng',
     can_invoices TINYINT(1) NOT NULL DEFAULT 1,
+    mode_invoices VARCHAR(30) NOT NULL DEFAULT 'Chỉ xem',
     can_customers TINYINT(1) NOT NULL DEFAULT 1,
+    mode_customers VARCHAR(30) NOT NULL DEFAULT 'Toàn quyền',
     can_purchase TINYINT(1) NOT NULL DEFAULT 1,
+    mode_purchase VARCHAR(30) NOT NULL DEFAULT 'Nhập hàng',
     can_suppliers TINYINT(1) NOT NULL DEFAULT 1,
+    mode_suppliers VARCHAR(30) NOT NULL DEFAULT 'Chỉ xem',
     can_employees TINYINT(1) NOT NULL DEFAULT 0,
-    can_statistics TINYINT(1) NOT NULL DEFAULT 0
+    mode_employees VARCHAR(30) NOT NULL DEFAULT 'Chỉ xem',
+    can_statistics TINYINT(1) NOT NULL DEFAULT 0,
+    mode_statistics VARCHAR(30) NOT NULL DEFAULT 'Chỉ xem'
 ) ENGINE=InnoDB;
 
 INSERT INTO position_permissions
-(position_name, can_products, can_cat_brand, can_sales, can_invoices, can_customers, can_purchase, can_suppliers, can_employees, can_statistics) VALUES
-('Cửa hàng trưởng', 1, 1, 1, 1, 1, 1, 1, 1, 1),
-('Nhân viên bán hàng', 1, 0, 1, 1, 1, 0, 0, 0, 0),
-('Nhân viên kho', 1, 1, 0, 0, 0, 1, 1, 0, 0),
-('Kế toán', 1, 0, 0, 1, 1, 1, 1, 0, 1),
-('Kỹ thuật viên', 1, 1, 0, 1, 1, 0, 0, 0, 0);
+(position_name, can_products, mode_products, can_cat_brand, mode_cat_brand, can_sales, mode_sales, can_invoices, mode_invoices, can_customers, mode_customers, can_purchase, mode_purchase, can_suppliers, mode_suppliers, can_employees, mode_employees, can_statistics, mode_statistics) VALUES
+('Cửa hàng trưởng', 1, 'Toàn quyền', 1, 'Toàn quyền', 1, 'Bán hàng', 1, 'Toàn quyền', 1, 'Toàn quyền', 1, 'Nhập hàng', 1, 'Toàn quyền', 1, 'Toàn quyền', 1, 'Toàn quyền'),
+('Nhân viên bán hàng', 1, 'Chỉ xem', 0, 'Chỉ xem', 1, 'Bán hàng', 1, 'Chỉ xem', 1, 'Toàn quyền', 0, 'Nhập hàng', 0, 'Chỉ xem', 0, 'Chỉ xem', 0, 'Chỉ xem'),
+('Nhân viên kho', 1, 'Toàn quyền', 1, 'Toàn quyền', 0, 'Bán hàng', 0, 'Chỉ xem', 0, 'Chỉ xem', 1, 'Nhập hàng', 1, 'Toàn quyền', 0, 'Chỉ xem', 0, 'Chỉ xem'),
+('Kỹ thuật viên', 1, 'Chỉ xem', 1, 'Chỉ xem', 0, 'Bán hàng', 0, 'Chỉ xem', 1, 'Chỉ xem', 0, 'Nhập hàng', 0, 'Chỉ xem', 0, 'Chỉ xem', 0, 'Chỉ xem');
 
 -- ============================================================================
 -- DỮ LIỆU MẪU (SAMPLE DATA)
 -- ============================================================================
 
 INSERT INTO employees (employee_code, full_name, phone, email, address, position, status) VALUES
-('NV001', 'Nguyễn Quản Trị', '0901000001', 'admin@phonestore.vn', 'Quận 1, TP.HCM', 'Cửa hàng trưởng', 'ACTIVE'),
-('NV002', 'Trần Thị Bán Hàng', '0901000002', 'staff1@phonestore.vn', 'Quận 3, TP.HCM', 'Nhân viên bán hàng', 'ACTIVE'),
-('NV003', 'Lê Văn Thủ Kho', '0901000003', 'staff2@phonestore.vn', 'Quận Bình Thạnh, TP.HCM', 'Nhân viên kho', 'ACTIVE');
+('NV001', 'Nguyễn Minh Khôi', '0901000001', 'admin@phonestorettq.vn', '351 Cầu Giấy, Quận Cầu Giấy, Hà Nội', 'Cửa hàng trưởng', 'ACTIVE'),
+('NV002', 'Trần Thị Thuỳ Trang', '0901000002', 'trangttt@phonestorettq.vn', '235 Hoàng Quốc Việt, Phường Nghĩa Đô, Hà Nội', 'Nhân viên bán hàng', 'ACTIVE'),
+('NV003', 'Lê Văn Khoa', '0901000003', 'khoalv@phonestorettq.vn', '144 Xuân Thủy, Quận Cầu Giấy, Hà Nội', 'Nhân viên kho', 'ACTIVE'),
+('NV004', 'Vũ Hoàng Nam', '0901000004', 'namvh@phonestorettq.vn', '56 Nguyễn Chí Thanh, Quận Ba Đình, Hà Nội', 'Kỹ thuật viên', 'ACTIVE'),
+('NV005', 'Hoàng Minh Đức', '0901000005', 'duchm@phonestorettq.vn', '102 Trần Duy Hưng, Quận Cầu Giấy, Hà Nội', 'Nhân viên bán hàng', 'ACTIVE');
 
 -- Mật khẩu được mã hóa SHA-256 (không lưu plain-text):
--- admin: Admin@123 | nhanvien1: Staff@123 | nhanvien2: Staff@123
+-- admin: Admin@123 | Các tài khoản nhân viên: Staff@123
 INSERT INTO users (employee_id, username, password_hash, role, status) VALUES
 (1, 'admin', SHA2('Admin@123', 256), 'ADMIN', 'ACTIVE'),
 (2, 'nhanvien1', SHA2('Staff@123', 256), 'STAFF', 'ACTIVE'),
-(3, 'nhanvien2', SHA2('Staff@123', 256), 'STAFF', 'ACTIVE');
+(3, 'nhanvien2', SHA2('Staff@123', 256), 'STAFF', 'ACTIVE'),
+(4, 'kythuat1', SHA2('Staff@123', 256), 'STAFF', 'ACTIVE'),
+(5, 'nhanvien3', SHA2('Staff@123', 256), 'STAFF', 'ACTIVE');
 
 INSERT INTO brands (brand_name, origin_country, description) VALUES
 ('Apple', 'Mỹ', 'Dòng điện thoại iPhone chính hãng VN/A'),
@@ -207,14 +219,14 @@ INSERT INTO products (product_code, product_name, brand_id, category_id, model, 
 ('SP008', 'OPPO Reno12 5G', 4, 2, 'CPH2625', '12GB', '256GB', 'Bạc Vũ Trụ', 9800000, 11990000, 8, 12);
 
 INSERT INTO customers (full_name, phone, email, address) VALUES
-('Phạm Minh Tuấn', '0912345678', 'tuanpm@gmail.com', '123 Nguyễn Huệ, Q.1, TP.HCM'),
-('Hoàng Thu Trang', '0987654321', 'tranght@gmail.com', '45 Lê Lợi, Q.1, TP.HCM'),
-('Đỗ Đức Anh', '0933445566', 'anhdd@gmail.com', '88 Võ Văn Ngân, TP.Thủ Đức');
+('Phạm Minh Tuấn', '0912345678', 'tuanpm@gmail.com', '120 Hoàng Quốc Việt, Quận Cầu Giấy, Hà Nội'),
+('Hoàng Thu Trang', '0987654321', 'tranght@gmail.com', '45 Kim Mã, Quận Ba Đình, Hà Nội'),
+('Đỗ Đức Anh', '0933445566', 'anhdd@gmail.com', '88 Nguyễn Trãi, Quận Thanh Xuân, Hà Nội');
 
 INSERT INTO suppliers (supplier_name, contact_person, phone, email, address) VALUES
-('Công ty CP Phân phối Synnex FPT', 'Ngô Gia Bảo', '02839100100', 'contact@synnexfpt.com', 'Khu Công Nghệ Cao, TP.Thủ Đức'),
-('Công ty TNHH Digiworld Việt Nam', 'Trịnh Thanh Hải', '02839290000', 'sales@dgw.com.vn', 'Quận 3, TP.HCM'),
-('Công ty TNHH Viettel Commerce', 'Lý Hoàng Nam', '02462556789', 'b2b@viettelimex.vn', 'Quận Tân Bình, TP.HCM');
+('Công ty CP Phân phối Synnex FPT', 'Ngô Gia Bảo', '02839100100', 'contact@synnexfpt.com', 'Số 8 Tôn Thất Thuyết, Quận Nam Từ Liêm, Hà Nội'),
+('Công ty TNHH Digiworld Việt Nam', 'Trịnh Thanh Hải', '02839290000', 'sales@dgw.com.vn', 'Số 1 Thái Hà, Quận Đống Đa, Hà Nội'),
+('Công ty TNHH Viettel Commerce', 'Lý Hoàng Nam', '02462556789', 'b2b@viettelimex.vn', 'Số 1 Giang Văn Minh, Quận Ba Đình, Hà Nội');
 
 INSERT INTO purchase_orders (purchase_code, supplier_id, employee_id, purchase_date, total_amount, note) VALUES
 ('PN20261025-001', 1, 3, '2026-10-25 09:00:00', 295000000, 'Nhập lô iPhone 16 Pro Max đầu tháng'),

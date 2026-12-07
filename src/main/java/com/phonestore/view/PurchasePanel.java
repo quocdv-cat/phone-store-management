@@ -77,10 +77,37 @@ public class PurchasePanel extends JPanel {
     private JButton btnRemoveItem;
     private JButton btnClearCart;
     private JButton btnSaveOrder;
+    private boolean createAllowed = true;
 
     public PurchasePanel() {
         initComponents();
         initNewOrder();
+    }
+
+    public void setCreateAllowed(boolean allowed) {
+        this.createAllowed = allowed;
+        if (btnAddToCart != null) btnAddToCart.setEnabled(allowed);
+        if (btnRemoveItem != null) btnRemoveItem.setEnabled(allowed);
+        if (btnClearCart != null) btnClearCart.setEnabled(allowed);
+        if (btnSaveOrder != null) btnSaveOrder.setEnabled(allowed);
+        if (tabbedPane != null) {
+            tabbedPane.setEnabledAt(0, allowed);
+            if (!allowed) {
+                tabbedPane.setSelectedIndex(1);
+                historyPanel.loadSuppliersFilter();
+                historyPanel.loadOrders();
+            }
+        }
+    }
+
+    public void refreshView() {
+        if (!createAllowed && tabbedPane != null) {
+            tabbedPane.setSelectedIndex(1);
+            historyPanel.loadSuppliersFilter();
+            historyPanel.loadOrders();
+        } else {
+            reloadSuppliersAndProducts();
+        }
     }
 
     private void initComponents() {
@@ -101,7 +128,7 @@ public class PurchasePanel extends JPanel {
             if (tabbedPane.getSelectedIndex() == 1) {
                 historyPanel.loadSuppliersFilter();
                 historyPanel.loadOrders();
-            } else if (tabbedPane.getSelectedIndex() == 0) {
+            } else if (tabbedPane.getSelectedIndex() == 0 && createAllowed) {
                 reloadSuppliersAndProducts();
             }
         });

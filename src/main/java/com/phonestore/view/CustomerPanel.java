@@ -63,6 +63,8 @@ public class CustomerPanel extends JPanel {
     private JButton btnQuickAdd;
     private JButton btnEdit;
     private JButton btnDelete;
+    private JMenuItem miEdit;
+    private JMenuItem miDelete;
     private boolean editAllowed = true;
 
     public CustomerPanel() {
@@ -76,6 +78,8 @@ public class CustomerPanel extends JPanel {
         this.editAllowed = allowed;
         if (btnAdd != null) btnAdd.setEnabled(allowed);
         if (btnQuickAdd != null) btnQuickAdd.setEnabled(allowed);
+        if (miEdit != null) miEdit.setEnabled(allowed);
+        if (miDelete != null) miDelete.setEnabled(allowed);
         boolean hasSelection = customerTable != null && customerTable.getSelectedRow() >= 0;
         if (btnEdit != null) btnEdit.setEnabled(allowed && hasSelection);
         if (btnDelete != null) btnDelete.setEnabled(allowed && hasSelection);
@@ -249,11 +253,13 @@ public class CustomerPanel extends JPanel {
 
         // Context Menu
         JPopupMenu popupMenu = new JPopupMenu();
-        JMenuItem miEdit = new JMenuItem("Chỉnh sửa thông tin");
-        JMenuItem miDelete = new JMenuItem("Xóa khách hàng");
+        miEdit = new JMenuItem("Chỉnh sửa thông tin");
+        miDelete = new JMenuItem("Xóa khách hàng");
         popupMenu.add(miEdit);
         popupMenu.addSeparator();
         popupMenu.add(miDelete);
+        miEdit.setEnabled(editAllowed);
+        miDelete.setEnabled(editAllowed);
         miEdit.addActionListener(e -> editCustomer());
         miDelete.addActionListener(e -> deleteCustomer());
         customerTable.setComponentPopupMenu(popupMenu);
@@ -396,6 +402,9 @@ public class CustomerPanel extends JPanel {
     }
 
     private void editCustomer() {
+        if (!editAllowed) {
+            return;
+        }
         Customer selected = getSelectedCustomer();
         if (selected == null) {
             MessageUtils.showWarning(this, "Vui lòng chọn khách hàng cần chỉnh sửa!");
@@ -411,6 +420,9 @@ public class CustomerPanel extends JPanel {
     }
 
     private void deleteCustomer() {
+        if (!editAllowed) {
+            return;
+        }
         Customer selected = getSelectedCustomer();
         if (selected == null) {
             MessageUtils.showWarning(this, "Vui lòng chọn khách hàng cần xóa!");
